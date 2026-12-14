@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#b8402a">
+<title>旅行 · 行程与清单</title>
+<style>
+:root{
+  --bg:#f6f2ec; --card:#fffdf9; --ink:#2a2420; --sub:#7b6f66; --line:#e8e0d5;
+  --red:#b8402a; --red-bg:#fbe9e4; --green:#3d6b4f; --green-bg:#e4f0e8;
+  --amber:#b7791f; --amber-bg:#fbf0d9; --blue:#2f5d8a; --blue-bg:#e5eef7;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#171412; --card:#221e1b; --ink:#f0e9e1; --sub:#a39789; --line:#362f2a;
+    --red:#ee7a62; --red-bg:#3a211b; --green:#7fc29a; --green-bg:#1d2f24;
+    --amber:#e6b455; --amber-bg:#35290f; --blue:#86b4e0; --blue-bg:#1a2938;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+
+/* 头部 */
+header{
+  background:linear-gradient(160deg,#b8402a 0%,#8f2f1f 60%,#3d6b4f 140%);
+  color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 22px;
+}
+header .wrap{display:flex;flex-direction:column;gap:12px}
+.h-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.h-title{font-size:21px;font-weight:700;letter-spacing:.5px}
+.h-st{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.22);font-size:12px;font-weight:600;letter-spacing:0}
+header{transition:background .3s}
+.h-back{font-size:13px;opacity:.9;cursor:pointer;align-self:flex-start;margin-bottom:-4px}
+body.list header,body.list main,body.list nav{display:none}
+body:not(.list) #trips{display:none}
+#trips{padding-top:calc(env(safe-area-inset-top) + 22px)}
+#trips h1{font-size:24px;margin:0 4px 16px;font-weight:700;letter-spacing:.5px}
+.trip{display:block;background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 16px 16px 18px;cursor:pointer;border-left:6px solid var(--tc,#b8402a);margin-bottom:12px}
+.trip-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.trip-t{font-size:18px;font-weight:700}
+.trip-d{font-size:13px;color:var(--sub);margin-top:3px}
+.trip-c{text-align:right;line-height:1.1;white-space:nowrap}
+.trip-c b{font-size:26px;font-weight:800}
+.trip-c span{font-size:12px;color:var(--sub);margin-left:2px}
+.trip-m{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--sub)}
+.trip-st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;background:var(--tc,#b8402a)}
+.trip-p{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--sub)}
+.trip-bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.trip-bar i{display:block;height:100%;border-radius:3px;background:var(--tc,#b8402a)}
+header.nop .overall,header.nop .overall-t{display:none}
+.other-wip{display:none}
+body.t-other #p-todo>*{display:none}
+body.t-other #p-todo>.other-wip{display:block}
+.h-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.count{text-align:right;line-height:1}
+.count b{font-size:38px;font-weight:800;letter-spacing:-1px}
+.count span{font-size:12px;opacity:.85;margin-left:3px}
+.overall{height:7px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.overall i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .3s}
+.overall-t{display:flex;justify-content:space-between;font-size:12px;opacity:.9;margin-top:-4px}
+
+/* 通用 */
+main.wrap{padding-top:14px}
+.page{display:none}.page.on{display:block}
+h2{font-size:13px;color:var(--sub);font-weight:600;margin:20px 4px 8px;letter-spacing:.5px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;font-weight:600;line-height:1.7;white-space:nowrap}
+.c-red{background:var(--red-bg);color:var(--red)}
+.c-amber{background:var(--amber-bg);color:var(--amber)}
+.c-green{background:var(--green-bg);color:var(--green)}
+.c-blue{background:var(--blue-bg);color:var(--blue)}
+.c-grey{background:var(--line);color:var(--sub)}
+
+/* 工具条 */
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:4px;overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:13px;
+  padding:6px 13px;border-radius:99px;white-space:nowrap;cursor:pointer}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* 近期 */
+.soon{border-left:4px solid var(--red)}
+.soon .row:last-child{border-bottom:0}
+
+/* 分类 */
+.cat-h{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none}
+.cat-ic{font-size:22px;width:34px;height:34px;display:grid;place-items:center;background:var(--bg);border-radius:10px}
+.cat-t{flex:1;min-width:0}
+.cat-t b{display:block;font-size:15.5px}
+.cat-t small{color:var(--sub);font-size:12px}
+.cat-n{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.cat-arrow{color:var(--sub);transition:transform .2s;font-size:12px}
+.cat.closed .cat-arrow{transform:rotate(-90deg)}
+.cat.closed .rows,.cat.closed .foot{display:none}
+.cat-prog{height:3px;background:var(--line)}
+.cat-prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+.cat{margin-bottom:12px}
+
+.grp{padding:7px 14px;font-size:12px;font-weight:700;color:var(--sub);background:var(--bg);border-top:1px solid var(--line);letter-spacing:.3px}
+.row{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.box{flex:none;width:24px;height:24px;margin-top:1px;border-radius:7px;border:2px solid #cbbfb1;display:grid;place-items:center;
+  color:transparent;font-size:15px;font-weight:800;transition:.15s;background:transparent}
+.row.done .box{background:var(--green);border-color:var(--green);color:#fff}
+.row-b{flex:1;min-width:0}
+.row-t{font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.row-t .tt{flex:1;min-width:0}
+.st{flex:none;font:inherit;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:99px;border:0;cursor:pointer;line-height:1.6;background:var(--amber-bg);color:var(--amber);margin-top:1px}
+.st.is-done{background:var(--green-bg);color:var(--green)}
+.row.done .row-t .tt{color:var(--sub)}
+.row.done{background:rgba(61,107,79,.08);background:color-mix(in srgb,var(--green) 9%,transparent)}
+.row-n{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+.row.done .row-n{color:var(--sub)}
+.kv-n{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin-top:6px;font-size:12.5px;line-height:1.5}
+.kv-n b{font-weight:600;color:var(--ink);opacity:.75;white-space:nowrap}
+.kv-n span{color:var(--sub)}
+.q{font-style:normal;font-weight:700}
+.q-g{color:var(--green)}
+.q-y{color:var(--amber)}
+.q-r{color:var(--red)}
+.kv-n .warn{color:var(--red);opacity:1}
+/* 总览页字号：只用 4 档。大 16（最上面一张主信息卡）、中 15（其余各块的每一行）、小 13（块小标题）、特小 12（标签、提示） */
+#p-home{--fs-l:16px;--fs-m:15px;--fs-s:13px;--fs-xs:12px}
+#p-home h2{font-size:var(--fs-s)}
+#p-home .kv-n{font-size:var(--fs-l);gap:6px 14px;margin-top:10px}
+#p-home .kv-n span{color:var(--ink)}
+#p-home .sm .kv-n,#p-home .pg-h,#p-home .sm .row-t,#p-home .row-n{font-size:var(--fs-m)}
+#p-home .sm .kv-n{gap:5px 14px;margin-top:0}
+#p-home .row-n{color:var(--ink);margin-top:10px}
+#p-home .chip{font-size:var(--fs-xs)}
+#p-home .hint{font-size:var(--fs-xs);color:var(--sub)}
+#p-home .row-t.hr{display:flex;justify-content:space-between;align-items:center}
+#p-home .kv3{grid-template-columns:max-content 1fr auto;align-items:center}
+#p-home .kv2{grid-template-columns:1fr auto}
+#p-home .cnt{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#p-home .kv-n span.cnt-y{color:#b07a1a}
+#p-home .kv-n span.cnt-g{color:#2f7d4f}
+#p-home .pg{margin-top:10px}
+#p-home .pg-h{display:flex;justify-content:space-between;align-items:center}
+#p-home .pg-h b{font-weight:600}
+#p-home .urg{cursor:pointer}
+#p-home .go{cursor:pointer}
+#p-home .pg-n{display:flex;align-items:center;gap:8px}
+#p-home .pg-bar{height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+#p-home .pg-bar i{display:block;height:100%;border-radius:3px;background:#d9a441}
+#p-home .pg-bar i.full{background:#2f7d4f}
+#p-home h2.hr{display:flex;justify-content:space-between;align-items:center}
+.cp{font:inherit;font-size:11.5px;font-weight:600;padding:1px 9px;margin-left:6px;border-radius:99px;border:0;background:var(--blue-bg);color:var(--blue);cursor:pointer;line-height:1.6}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.act{font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--blue);text-decoration:none;cursor:pointer;line-height:1.4}
+.act.go{background:var(--blue-bg);border-color:transparent}
+.row.done .acts{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(42,36,32,.92);color:#fff;font-size:13px;padding:8px 16px;border-radius:99px;z-index:50;max-width:80vw;text-align:center}
+.row-d{margin-top:5px}
+.row-w{margin-top:6px;font-size:13px;line-height:1.5;color:var(--red)}
+.row-w b{margin-right:4px}
+.row-m{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row.done .row-m{display:none}
+.foot{padding:10px 14px;font-size:12.5px;color:var(--sub);background:var(--bg);border-top:1px solid var(--line)}
+.hide-done .row.done{display:none}
+.empty{padding:26px;text-align:center;color:var(--sub);font-size:14px}
+
+.reset{display:block;margin:22px auto 0;background:none;border:0;color:var(--sub);font:inherit;font-size:12.5px;text-decoration:underline;padding:8px}
+
+/* 行程 */
+.day{margin-bottom:10px}
+.day-h{display:flex;gap:12px;align-items:center;padding:13px 14px;cursor:pointer;user-select:none}
+.day-d{flex:none;width:50px;text-align:center;line-height:1.15}
+.day-d b{display:block;font-size:20px}
+.day-d small{font-size:11px;color:var(--sub)}
+.day-t{flex:1;min-width:0}
+.day-t b{font-size:15px;display:block}
+.day-t small{color:var(--sub);font-size:12px}
+.day .day-body{display:none;border-top:1px solid var(--line);padding:4px 14px 12px}
+.day.open .day-body{display:block}
+.day.open .cat-arrow{transform:rotate(0)}
+.day:not(.open) .cat-arrow{transform:rotate(-90deg)}
+.day.today{outline:2px solid var(--red)}
+.tl{display:grid;grid-template-columns:62px 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tl:last-of-type{border-bottom:0}
+.tl-time{font-size:12.5px;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;padding-top:1px}
+.tl-text{font-size:14px;line-height:1.5}
+.tl-text em{display:block;font-style:normal;font-size:12.5px;color:var(--sub);margin-top:1px}
+.tl.key .tl-text{font-weight:700}
+.stay{margin-top:8px;font-size:12.5px;color:var(--sub);display:flex;gap:6px;align-items:baseline}
+.tips{margin-top:10px;padding:10px 12px;background:var(--amber-bg);border-radius:10px;font-size:12.5px;color:var(--ink)}
+.tips b{color:var(--amber)}
+
+/* 订单 */
+.bk{padding:14px;border-top:1px solid var(--line)}
+.bk:first-child{border-top:0}
+.bk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.bk-h b{font-size:15px}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:3px 10px;font-size:13.5px}
+.kv dt{color:var(--sub)}
+.kv dd{margin:0;word-break:break-all}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;user-select:all}
+.warnbox{padding:11px 13px;border-radius:12px;background:var(--red-bg);color:var(--ink);font-size:13px;margin-bottom:12px}
+.warnbox b{color:var(--red)}
+
+/* 底栏 */
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav .in{max-width:560px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;font:inherit;color:var(--sub);padding:9px 0 8px;font-size:11.5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button span{font-size:21px;line-height:1.2}
+nav button.on{color:var(--red);font-weight:700}
+</style>
+</head>
+<body class="list">
+
+<header>
+  <div class="wrap">
+    <a class="h-back" data-back="1">‹ 行程列表</a>
+    <div class="h-top">
+      <div>
+        <div class="h-title"><span id="h-ttl">匈牙利 · 春节 11 天</span><span class="h-st" id="h-st"></span></div>
+        <div class="h-sub" id="h-sub">2027.02.04 – 02.14　布达佩斯 · 佩奇 · 莫哈奇</div>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+    <div>
+      <div class="overall"><i id="overall-bar" style="width:0"></i></div>
+    </div>
+    <div class="overall-t"><span id="overall-l">待办进度</span><span id="overall-r"></span></div>
+  </div>
+</header>
+
+<section id="trips" class="wrap"></section>
+
+<main class="wrap">
+  <!-- 总览 -->
+  <section class="page" id="p-home"></section>
+
+  <!-- 待办 -->
+  <section class="page on" id="p-todo">
+    <div class="card empty other-wip">🚧 页面制作中</div>
+    <div class="bar" id="filters">
+      <button class="pill on" data-f="all">全部</button>
+      <button class="pill" data-f="todo">未完成</button>
+      <button class="pill" data-f="done">已完成</button>
+      <button class="pill" data-f="urgent">近期要办</button>
+    </div>
+    <div id="soon-wrap"></div>
+    <div id="cats"></div>
+    <button class="reset" id="reset">清除所有勾选记录</button>
+  </section>
+
+  <!-- 行程 -->
+  <section class="page" id="p-plan"><div class="card empty">🚧 页面制作中</div></section>
+
+  <!-- 订单 -->
+  <section class="page" id="p-book"><div class="card empty">🚧 页面制作中</div></section>
+</main>
+
+<nav><div class="in">
+  <button data-p="home"><span>🧭</span>总览</button>
+  <button class="on" data-p="todo"><span>✅</span>待办</button>
+  <button data-p="plan"><span>🗓️</span>行程</button>
+  <button data-p="book"><span>🎟️</span>订单</button>
+</div></nav>
+
+<script>
+/* ========== 数据 ========== */
+const TRIP_START = new Date(2027,1,4);   // 2/4（出发航班实为 2/4 01:55 起飞）
+const TRIP_END   = new Date(2027,1,14);
+
+/* due: 建议完成日（用来排紧急程度），when: 笔记里写的时间窗口 */
+const CATS_HU = [
+ {id:'air',ic:'✈️',t:'机票与往返',s:'FM869 / FM870，上海航空',items:[
+  {id:'a1',t:'往返机票已订好',n:'去程|FM869 · 2/4 周四 01:55 浦东 T1 → 07:05 布达佩斯 T2B\n回程|FM870 · 2/14 周日 11:30 布达佩斯 T2A → 2/15 05:25 浦东 T1\n退改|不可退票',done:1},
+  {id:'a3',t:'行李额',n:'傅林浩、傅子豪|托运每人 1 件 23kg，三边和 ≤ 158cm\n武文亮|无免费托运\n手提|每人 1 件 8kg（≤ 55×40×20cm）+ 个人物品（≤ 35×32×18cm）',done:1},
+  {id:'a4',t:'去程值机选座',n:'航班|FM869 · 2/4 周四 01:55 浦东 T1 起飞\n订座号|武文亮 QF2L7Z；傅林浩、傅子豪 NFLVGE',acts:[{t:'值机选择(携程)',u:'https://m.ctrip.com/webapp/flight/postservice/iframes/index.html?type=bookseat&newpchpheader=1'},{t:'东航官网',u:'https://www.ceair.com/'}],when:'1 月',due:'2027-01-15'},
+  {id:'a9',t:'回程值机选座',n:'航班|FM870 · 2/14 周日 11:30 布达佩斯 T2A 起飞\n订座号|武文亮 QF2L7Z；傅林浩、傅子豪 NFLVGE',acts:[{t:'值机选择(携程)',u:'https://m.ctrip.com/webapp/flight/postservice/iframes/index.html?type=bookseat&newpchpheader=1'},{t:'东航官网',u:'https://www.ceair.com/'}],when:'1 月',due:'2027-01-15'},
+  {id:'a5',t:'安排 2/3 晚去浦东机场的交通',n:'FM869 2/4 01:55 起飞，建议 22:55 前到浦东 T1。不住机场酒店，当晚从家直接出发',acts:[{t:'携程接送机',u:'https://car.ctrip.com/airport-transfers/landing'}],when:'1 月下旬',due:'2027-01-25'},
+  {id:'a7',t:'安排 2/4 落地布达佩斯后去酒店的交通',n:'路线|布达佩斯机场 T2B → Deák tér（终点站）\n买法|BudapestGO App 买「机场巴士补充票」（持月票才能买，只在 App 里有）\n价格|补充票每人 {g:1,000 Ft}；没有月票的话单程票 2,500 Ft，可上车刷银行卡',acts:[{t:'BudapestGO App',u:'https://apps.apple.com/us/app/budapestgo/id916193835'}],when:'1 月下旬',due:'2027-01-25'},
+  {id:'a8',t:'安排 2/14 去布达佩斯机场的交通',n:'路线|Deák tér → 布达佩斯机场 T2A\n买法|BudapestGO App 买「机场巴士补充票」（持月票才能买，只在 App 里有）\n价格|补充票每人 {g:1,000 Ft}；没有月票的话单程票 2,500 Ft，可上车刷银行卡',acts:[{t:'BudapestGO App',u:'https://apps.apple.com/us/app/budapestgo/id916193835'}],when:'1 月下旬',due:'2027-01-25'},
+  {id:'a6',t:'安排 2/15 05:25 落地浦东 T1 后的回家接驳',n:'地铁首班约 06:00 后',acts:[{t:'携程接送机',u:'https://car.ctrip.com/airport-transfers/landing'}],when:'1 月下旬',due:'2027-01-25'},
+ ]},
+ {id:'stay',ic:'🏨',t:'住宿',s:'三段都已订',items:[
+  {id:'s1a',t:'布达佩斯 · 2/4–2/6',n:'酒店|Hilton Budapest（城堡山）\n晚数|2 晚\n入住退房|15:00 起 / 11:00 前\n房型|Queen Superior · 3 位成人 · 含早\n退改|不可退不可改',done:1},
+  {id:'s1b',t:'佩奇 · 2/6–2/8',n:'酒店|Rá-Cozy 公寓\n晚数|2 晚\n地址|Rákóczi út 28，II/11（二楼）\n入住退房|14:00–19:00 / 10:00 前',done:1},
+  {id:'s3',t:'佩奇公寓：在线登记证件',n:'待确认|尚未收到房东的登记链接',when:'收到链接就办',due:'2027-01-15'},
+  {id:'s3b',t:'佩奇公寓：转账旅游税',n:'金额|3,480 Ft 或 2,400 Ft\n待确认|房东信写 600 Ft/人/晚，2 个成人 2 晚是 2,400 Ft；我们笔记里 2027 年是 870 Ft/人/晚，是 3,480 Ft。转账前问房东按哪个付，18 岁以上才算，子豪不算\n收款人|Tamas Ungar||Tamas Ungar\nIBAN|HU37 12072521-00571962-00400004||HU37 12072521-00571962-00400004\nSWIFT|UBRTHUHB（Raiffeisen Bank）||UBRTHUHB\nRevolut|@tamasp9df||@tamasp9df',acts:[],pick:{opts:[{t:'确认按 3,480 Ft',v:'3,480 Ft'},{t:'确认按 2,400 Ft',v:'2,400 Ft'}]},when:'收到链接就办',due:'2027-01-15'},
+  {id:'s1c',t:'布达佩斯 · 2/8–2/14',n:'酒店|Hilton Budapest（城堡山）\n晚数|6 晚\n入住退房|15:00 起 / 11:00 前\n房型|Queen Superior · 3 位成人 · 含早\n退改|不可退不可改\n备注|2/8 约 17:15 到，取回寄存的大箱子；2/14 06:30 退房',done:1},
+ ]},
+ {id:'visa',ic:'🛂',t:'证件与签证',s:'签证已出，剩核对和孩子证件',items:[
+  {id:'v1',t:'三人签证已出签',n:'傅林浩|2/4–3/1 有效 · 单次入境 · 停留 11 天\n武文亮|2/4–3/1 有效 · 单次入境 · 停留 11 天\n傅子豪|2/4–3/1 有效 · 单次入境 · 停留 11 天',done:1},
+  {id:'v3',t:'给子豪办 ISIC 国际学生证',n:'渠道|官网 isic.org.cn →「申请 ISIC」，或微信小程序「ISIC」\n材料|6 个月内证件照、护照信息页、在读证明\n周期|电子卡 1 天签发，实体卡再等 2 个工作日寄出\n用途|大犹太会堂学生价、国会学生票要出示',acts:[{t:'打开官网',u:'https://isic.org.cn/'},{t:'微信小程序',copy:'ISIC',tip:'已复制「ISIC」，到微信里搜索小程序'}],when:'12 月办',due:'2026-12-31'},
+ ]},
+ {id:'tix',ic:'🎫',t:'门票与预约',s:'最容易被抢光的几项',items:[
+  {id:'t1',t:'歌剧《斯巴达克斯》票已买',n:'时间|2/10 周三 18:30 · 国家歌剧院\n座位|正厅第 10 排：左 11、左 12、右 11',done:1},
+  {id:'t2',t:'国会大厦 2/5 上午场（中文语音导览）',n:'2/5 余票|14:00 剩 {g:22 张}；15:00 剩 {r:4 张}；16:00 剩 {y:16 张}（12-14 查）\n备选|2/11：12:00 剩 {g:24 张}，14:00 剩 {g:28 张}，15:00 剩 {g:27 张}。2/9 上午没有票；2/10 10:00、11:00 各只剩 {r:1 张}\n票价|买「非欧盟家庭票」：大人 11,800 Ft × 2 + 孩子（6–14 岁）5,900 Ft = {g:29,500 Ft}\n买法|只在官方 jegymester.hu 买，选「混合语音导览团」（都是语音导览，含中文）。入场出示护照',acts:[{t:'官网购票页面',u:'https://jegymester.hu/production/480000/parlamenti-latogatas'}],when:'每周查一次',due:'2026-12-21'},
+  {id:'t3',t:'岩石医院 2/9 15:00 中文语音导览',n:'余票|官网目前只能订到 {r:2027-01-31}，2/9 还不能订（12-14 查）\n票价|家庭票（1 大人 + 1 个 6–18 岁孩子）€30 + 成人票 €30 = {g:€60}（2026-10 官网价）\n买法|官方 sziklakorhaz.eu 在线买，英语导览里含中文语音导览。开场前 30 分钟截止。只能跟导览进，禁止拍照',acts:[{t:'官网购票页面',u:'https://www.sziklakorhaz.eu/en/online-tickets'}],when:'12 月中',due:'2026-12-20'},
+  {id:'t4',t:'多瑙河夜游 Legenda 2/5 17:40 那一班',n:'余票|2/5 17:40 的 Danube Legend {g:可订}，页面不显示剩余数量（12-14 查）\n票价|成人 €25 × 2 + 10–14 岁 €17.5 = {g:€67.5}\n买法|只在 Legenda 官方订票页买。玻璃顶暖船，有中文导览。必须订 17:40，17:20 那班赶不上',acts:[{t:'官网购票页面',u:'https://webshop.legenda.hu/legenda/legenda_angol.reservation.page?cmd=2000'}],when:'1 月中下旬',due:'2027-01-20'},
+  {id:'t5',t:'城市公园冰场 2/10 上午：网购门票和租鞋票',n:'票价|3 人家庭票（含 6–14 岁孩子）{g:7,500 Ft}，周三上午是普通时段；租鞋 3,500 Ft/双；押金 2,000 Ft/双，现金（12-14 官网，2026/27 季）\n余票|票不指定日期，2026/27 季内有效，最晚到 2027-03-01\n时间|2/10 周三 09:00–13:00 开放，12:00 停止售票；上午 10:30 前后进场\n买法|官网网购门票和租鞋票，收二维码电子票；网购的租鞋在单独窗口领，少排一次队',acts:[{t:'官网购票页面',u:'https://jegy.mujegpalya.hu/'}],when:'1 月',due:'2027-01-31'},
+ ]},
+ {id:'move',ic:'🚆',t:'交通与时刻',s:'App、月票、火车票',items:[
+  {id:'m0',t:'准备 MÁV App',n:'买 IC 车票和订座、莫哈奇一日票、圣安德烈的郊铁票都用它。电子订座只能在 App 里出示，先装好、注册好',acts:[{t:'下载 App',u:'https://mavcsoport.hu/mavapp'}],when:'买票之前',due:'2026-12-20'},
+  {id:'m4',t:'准备 BudapestGO',n:'市内交通月票和 100E 机场大巴票都在里面买。先装好，登记三个人的护照信息',acts:[{t:'下载 App',u:'https://apps.apple.com/us/app/budapestgo/id916193835'}],when:'行前',due:'2027-01-25'},
+  {id:'m4c',t:'买三张市内月票，生效日选 2/4',n:'傅林浩、武文亮|月票 8,950 Ft/人\n傅子豪|「pupils」学生月票 3,450 Ft，14 岁以下任何国籍凭护照可买\n管|地铁、电车、公交、H5 郊铁（到市界）、渡轮，2/4–3/4\n不管|100E 机场大巴、城堡缆车、Zugliget 缆椅\n乘车|带护照原件，不能用复印件\n买法|BudapestGO App，选生效日 2/4，买后 2 分钟可用',acts:[{t:'BudapestGO App',u:'https://apps.apple.com/us/app/budapestgo/id916193835'}],when:'1 月底前',due:'2027-01-31'},
+  {id:'m1',t:'2/6 买去佩奇的 IC 并订座',n:'买什么|2/6 周六 布达佩斯南站 → 佩奇的 IC 车票 + 订座票，三个人各一张\n班次|10:05 → 12:47；备选 12:05 → 14:47（另有 08:05、14:05），约 2 小时 42 分\n子豪|车票免费，订座票要买（价钱订座时看），上车带护照',acts:[{t:'MÁV App',u:'https://mavcsoport.hu/mavapp'}],when:'12-13 之后',due:'2026-12-20'},
+  {id:'m1b',t:'2/8 买回布达佩斯的 IC 并订座',n:'买什么|2/8 周一 佩奇 → 布达佩斯南站的 IC 车票 + 订座票，三个人各一张\n班次|13:12 → 15:54；备选 11:12、15:12、17:12，约 2 小时 42 分\n子豪|车票免费，订座票要买（价钱订座时看），上车带护照',acts:[{t:'MÁV App',u:'https://mavcsoport.hu/mavapp'}],when:'12-13 之后',due:'2026-12-20'},
+  {id:'m3',t:'2/7 买佩奇 ⇄ 莫哈奇的 Baranya24 一日票',n:'买什么|2/7 周日 Baranya24 一日票，每人一张，一张管去和回\n价格|每人 {g:999 Ft}（MÁV 官方资费网站 ujtarifa.hu）\n买法|MÁVPlusz App 里买。产品官方叫「Megye24」县日票（Baranya24 是 MÁV 活动页给巴兰尼亚县版的叫法），选巴兰尼亚县。在 App 的「Bérletek」菜单里找，具体位置以 App 为准',acts:[{t:'MÁV App',u:'https://mavcsoport.hu/mavapp'}],when:'1 月下旬',due:'2027-01-28'},
+  {id:'m5',t:'2/12 补圣安德烈的郊铁票',n:'买什么|2/12 去圣安德烈（Szentendre）：两个大人各买去程、回程 2 张「Békásmegyer ⇄ Szentendre」郊铁票，共 4 张\n价格|每张 {g:450 Ft}（15 公里档），4 张共 1,800 Ft\n买法|MÁVPlusz App 里买，或在 HÉV 站的 MÁV 售票机买。App 票从你选的时间起 90 分钟内上车有效，纸票当天有效，都不用再验票',acts:[{t:'MÁV App',u:'https://mavcsoport.hu/mavapp'}],when:'2/12 上车前',due:'2027-02-11'},
+  {id:'m4b',t:'准备 Bolt（打车）',n:'行李多或赶时间时备用，比如 2/8 从佩奇回来拎着东西上山',acts:[{t:'下载 App',u:'https://apps.apple.com/us/app/bolt-request-a-ride/id675033630'}],when:'行前',due:'2027-01-31'}
+ ]},
+ {id:'eat',ic:'🍽️',t:'订位',s:'周五周六晚热门店要订',items:[
+  {id:'e1',t:'2/5 除夕晚饭：订 21 Magyar',n:'饭店|21 Magyar（Fortuna u. 21）\n人数|3 人\n时间|2/5 周五 19:30（夜游约 18:45 下船）',acts:[{t:'在线订位',u:'https://www.bookiopro.com/21-a-magyar-vendeglo/rs-widget?lang=en'}],when:'1 月',due:'2027-01-15'},
+  {id:'e2',t:'2/13 告别晚餐：订 Pierrot',n:'饭店|Pierrot（Fortuna u. 14）\n人数|3 人\n时间|2/13 周六 19:00',acts:[{t:'在线订位',u:'https://www.bookiopro.com/pierrot/rs-widget?lang=en'}],when:'1 月',due:'2027-01-15'},
+ ]},
+ {id:'pack',ic:'🧳',t:'行前准备',s:'现金、手机卡、冬装、装备',items:[
+  {id:'p0',t:'旅行医疗保险已买',n:'保期|2/3–2/16\n保额|不低于 €30,000，覆盖申根全境',done:1},
+  {id:'p5',t:'换外币：福林 10 万 Ft',n:'金额|10 万 Ft，约 ¥2,250（12-14 携程牌价）\n换法|可以在携程换，也可以自己去银行换',acts:[{t:'外币兑换(携程)',u:'https://forex.ctrip.com/'}],when:'1 月',due:'2027-01-31'},
+  {id:'p8',t:'准备手机卡',n:'用哪种还没定：当地 eSIM、实体卡，或国内漫游。落地 2/4 07:05 前要能用，用于地图、BudapestGO、MÁV App 和打车',acts:[],when:'1 月',due:'2027-01-25'},
+  {id:'p2',t:'冬装 + 防滑防水鞋',n:'防风外套、抓绒、帽子手套围巾。老城石板路和渔人堡台阶会结冰',acts:[],when:'1 月',due:'2027-01-31'},
+  {id:'p3',t:'温泉 + 冰场装备',n:'泳衣、泳帽（26–28℃ 泳池要戴）、拖鞋、浴袍或厚外套、快干毛巾、装湿泳衣的密封袋。塞切尼不出租任何东西',acts:[],when:'1 月',due:'2027-01-31'},
+  {id:'p9',t:'带转换插头',n:'匈牙利是欧标 230V、C/F 型插座，国内的扁脚插头插不上。按同时充电的设备数带，手机、相机、充电宝都要充',acts:[],when:'1 月',due:'2027-01-31'},
+ ]},
+];
+let CATS=CATS_HU;
+
+const DAYS = [
+ {d:'2027-02-03',dow:'周三',tag:'出发',title:'晚上赶往浦东 T1',stay:'机上',rows:[
+   ['22:55','建议最晚到 PVG T1','FM869 次日 01:55 起飞，携程建议提前 3 小时'],
+ ]},
+ {d:'2027-02-04',dow:'周四',tag:'节前',title:'落地 · 认路 · 过链子桥',stay:'城堡山 Hilton Budapest',rows:[
+   ['07:05','落地 BUD T2B','入境取行李约 1 小时',1],
+   ['08:14','100E 机场大巴 → Deák tér','每人 2,500 Ft，刷卡上车；约 12 分钟一班'],
+   ['09:07','16 路 7 站到 Szentháromság tér','每人 500 Ft；到酒店寄存行李，休整 1 小时'],
+   ['10:30','渔人堡 → 下山沿河走到 Batthyány tér','免费；台阶注意结冰；再坐 41 路 + 4 路电车去 Oktogon'],
+   ['11:45','Menza 午饭','Liszt Ferenc tér 2，牛肉汤、炖牛肉'],
+   ['13:00','安德拉什大街 → 大教堂广场 → Fashion St → Gerbeaud → Váci utca','LV 在 24 号；Gerbeaud 坐坐吃蛋糕'],
+   ['16:40','步行过链子桥','16:49 日落正好在桥中间',1],
+   ['17:00','16 路 → Lidl 买水果早饭，16A 上山回酒店','约 18:05 回酒店'],
+   ['18:30','城堡区晚饭，想出门就看渔人堡夜景'],
+ ]},
+ {d:'2027-02-05',dow:'周五',tag:'除夕',title:'国会 · 犹太区 · 穹顶 · 夜游',stay:'城堡山 Hilton Budapest',tips:'大犹太会堂周五 13:00 停止入场，上午整个围着它排。',rows:[
+   ['08:15','酒店下山 → M2 到 Kossuth tér'],
+   ['09:00','国会大厦中文语音导览（45 分钟）','要提前抢票',1],
+   ['10:15','多瑙河岸的鞋子'],
+   ['11:00','大犹太会堂','含免费导览、博物馆、纪念园；13:00 前必须入场',1],
+   ['13:00','纽约咖啡馆午饭歇脚','白天不订位，到店排队；北京 20:00 春晚开播'],
+   ['15:20','圣伊什特万大教堂内部','联票全家约 19,100 Ft'],
+   ['16:40','上穹顶：16:52 日落，17:00 北京零点视频拜年','观景台售票到 18:30',1],
+   ['17:40','多瑙河夜游 Legenda（1 小时）','Vigadó tér 码头，17:20 那班赶不上',1],
+   ['19:00','除夕晚饭','周五晚要订位'],
+ ]},
+ {d:'2027-02-06',dow:'周六',tag:'初一',title:'日出 · 火车去佩奇',stay:'佩奇 Rá-Cozy（Rákóczi út 28 II/11）',rows:[
+   ['06:40','渔人堡拍大年初一日出','07:04 日出；阴天或下雪就睡觉'],
+   ['09:35','退房，大箱子寄存前台，背两晚的小包','2/8 回来取'],
+   ['10:05','IC 南站 → 佩奇（12:47 到）','要订座；也可改 12:05 那班',1],
+   ['13:10','主广场吃午饭，14:00 入住公寓','入住前必须已在线登记并付旅游税'],
+   ['14:30','Jakováli 小清真寺 → Barbakán 城墙 → Dóm tér','墓地想进就进：周一闭馆，今天是唯一机会'],
+   ['16:35','佐尔瑙伊文化区看亮灯','16:59 日落，17:31 天全黑'],
+   ['18:10','Interspar 一次买齐','今晚、2/7 晚、2/7–2/8 早饭、带去莫哈奇的水和零食'],
+   ['18:55','回公寓做晚饭'],
+ ]},
+ {d:'2027-02-07',dow:'周日',tag:'初二 · 整趟锚点',title:'莫哈奇面具节高潮日',stay:'佩奇 Rá-Cozy',tips:'下面时刻是 2026 年节目单，2027 年官方版 12–1 月公布后要重核。户外约 10 小时，穿防风防水外层和防滑鞋。',rows:[
+   ['09:24','布绍快车 佩奇 → 莫哈奇（10:25 到）','买 Baranya24 一日票',1],
+   ['11:25','走到 Sokac 渡口，11:45 前站定','别靠近水边，河岸滑'],
+   ['12:30','土炮一响，布绍坐木船渡河上岸',null,1],
+   ['13:45','在 Tomori 街站好位置'],
+   ['14:00','布绍大游行（约 73 个团体）',null,1],
+   ['16:30','把「狂欢节棺材」放进多瑙河','渡轮码头'],
+   ['17:30','主广场点燃大篝火','别贴太近，火星会烧洞衣服',1],
+   ['18:45','离开，提前 20–30 分钟到站'],
+   ['19:40','布绍快车回佩奇','备用 21:04；17:30 那班赶不上'],
+ ]},
+ {d:'2027-02-08',dow:'周一',tag:'初三',title:'清真寺 · 回布达佩斯',stay:'城堡山 Hilton Budapest',rows:[
+   ['09:45','退房（10:00 前），背小包'],
+   ['10:00','卡西姆帕夏清真寺','周一 9:00–17:00 开'],
+   ['10:40','Király utca 逛街、午饭'],
+   ['13:12','IC 佩奇 → 布达佩斯南站（15:54 到）','早一班 11:12，晚一班 15:12',1],
+   ['16:06','一站到 Széll Kálmán tér，走去 Lidl 采购'],
+   ['17:08','16A 回酒店，取出大箱子入住','晚上留空休息'],
+ ]},
+ {d:'2027-02-09',dow:'周二',tag:'初四',title:'城堡山一整天',stay:'城堡山 Hilton Budapest',rows:[
+   ['09:00','马加什教堂','酒店走 1 分钟'],
+   ['10:00','布达皇宫 · 国家美术馆','开门就进，人最少'],
+   ['12:00','山多尔宫门口看正午换岗，随后 Royal Guard Cafe 午饭'],
+   ['14:05','回酒店歇 40 分钟'],
+   ['15:00','岩石医院中文语音导览','只能跟导览，禁拍照；建议提前在线订',1],
+   ['16:05','西城墙步道看日落（16:57）'],
+   ['18:00','城堡区晚饭，White Raven Skybar 喝一杯'],
+ ]},
+ {d:'2027-02-10',dow:'周三',tag:'初五',title:'城市公园 · 塞切尼 · 歌剧',stay:'城堡山 Hilton Budapest',tips:'塞切尼 14 岁以下不接待，子豪 13 岁可能被拦。窗口现买票；被拦就把美术博物馆提前。累了先砍 16:00 的美术博物馆。',rows:[
+   ['09:45','16 路下山 → Deák tér 换 M1 到 Hősök tere'],
+   ['10:30','城市公园冰场，三人一起滑','12:00 前进场；押金 2,000 Ft/双现金'],
+   ['12:15','Városliget Café 午饭'],
+   ['13:20','音乐之家（只看建筑公共区，免费）'],
+   ['14:05','塞切尼温泉','13,200 Ft/人；自带泳衣、泳帽、浴巾、拖鞋'],
+   ['16:00','美术博物馆转一圈','17:00 停止入场'],
+   ['17:05','M1 到 Opera，附近吃晚饭'],
+   ['18:10','进歌剧院，大衣背包泳具袋都存衣帽间（免费）','正厅第 10 排：左 11、左 12、右 11',1],
+   ['18:30','芭蕾《斯巴达克斯》（2 小时 45 分）',null,1],
+   ['21:23','Deák tér 坐 16 路回酒店'],
+ ]},
+ {d:'2027-02-11',dow:'周四',tag:'初六',title:'中央市场 · 宫殿区 · 犹太区',stay:'城堡山 Hilton Budapest',rows:[
+   ['10:05','16 路过链子桥，换 2 路电车到 Fővám tér'],
+   ['10:40','中央市场','一楼买伴手礼，二楼吃 lángos 当午饭；小心扒手'],
+   ['12:25','国家博物馆（可选）'],
+   ['14:00','Lumen 咖啡馆坐坐'],
+   ['15:10','Szimpla Kert 废墟酒吧（白天像怪趣咖啡馆）'],
+   ['16:15','Massolit 书店咖啡 / Kazinczy utca'],
+   ['17:00','Gozsdu 庭院就近晚饭；19:00 坐 216 路回'],
+ ]},
+ {d:'2027-02-12',dow:'周五',tag:'初七',title:'圣安德烈 · 国会日落',stay:'城堡山 Hilton Budapest',tips:'H5 郊铁买 Pest Megye24 日票 999 Ft；前一天查封线公告。',rows:[
+   ['10:18','Batthyány tér 坐 H5 到圣安德烈（约 40 分钟）'],
+   ['11:15','Kovács Margit 陶艺博物馆','家庭票 4,200 Ft'],
+   ['12:15','塞尔维亚教会艺术馆 + 主教座堂','1–2 月只周五到周日开'],
+   ['13:10','金龙饭馆午饭'],
+   ['15:00','Szamos 杏仁糖博物馆，坐一坐'],
+   ['15:47','H5 回 Batthyány tér'],
+   ['16:30','河边看国会大厦日落（约 17:07）',null,1],
+   ['17:15','Ildikó Konyhája 早点吃晚饭，18:40 回酒店'],
+ ]},
+ {d:'2027-02-13',dow:'周六',tag:'初八',title:'完全机动 · 告别晚餐',stay:'城堡山 Hilton Budapest',tips:'第二天 06:30 退房，晚上早点收好行李。',rows:[
+   ['白天','机动：想去哪去哪','晴天可去儿童铁路；下雨去帕尔沃尔吉洞穴或 Aquaworld；也可以再去最喜欢的地方'],
+   ['15:30','推荐：盖勒特山看日落（17:03）','免费，冬季开到 22:00；坐 16 → 178 → 27 路，约 40 分钟'],
+   ['晚上','城堡区告别晚餐','周六晚要订位'],
+ ]},
+ {d:'2027-02-14',dow:'周日',tag:'初九 · 回程',title:'回家',stay:'机上',rows:[
+   ['06:30','退房'],
+   ['06:46','Szentháromság tér 坐 16 路到 Deák tér','晚一班 07:06 也来得及'],
+   ['07:13','Deák tér 换 100E 到机场（T2）','落地是 T2B，起飞是 T2A，步行可达'],
+   ['11:30','FM870 起飞','2/15 05:25 到浦东 T1',1],
+ ]},
+];
+
+const BOOKS = [
+ {h:'✈️ 机票',ty:'✈️ 机票',n:2,tag:['已出票','green'],kv:[
+   ['去程','FM869 · 2/4 周四 PVG T1 01:55 → BUD T2B 07:05'],
+   ['回程','FM870 · 2/14 周日 BUD T2A 11:30 → PVG T1 02-15 05:25'],
+   ['订单 A','WU/WENLIANG · 1 人 · ¥5,708','mono'],
+   ['携程订单号','1128150811186807','mono'],
+   ['航司预订号','QF2L7Z','mono'],
+   ['电子票号','781-9484644977','mono'],
+   ['行李','⚠️ 无免费托运，手提 8kg + 个人物品'],
+   ['订单 B','FU/LINHAO、FU/ZIHAO · ¥12,416'],
+   ['携程订单号','1128150810491319','mono'],
+   ['行李 ','每人 1 件 23kg + 手提 8kg'],
+ ]},
+ {h:'🏨 希尔顿 · 第一段',ty:'🏨 住宿',n:1,tag:['2/4–2/6 · 2 晚','blue'],kv:[
+   ['酒店','Hilton Budapest（城堡山 Hess András tér 1-3）'],
+   ['电话','+36 1 889 6600','mono'],
+   ['确认号','3129972438','mono'],
+   ['房型','Queen Superior · 3 位成人 · 含早'],
+   ['费用','€645.28 已扣款，不可退不可改'],
+   ['时间','入住 15:00 起 / 退房 11:00 前'],
+ ]},
+ {h:'🏨 希尔顿 · 第二段',ty:'🏨 住宿',n:1,tag:['2/8–2/14 · 6 晚','blue'],kv:[
+   ['确认号','3136979965','mono'],
+   ['房型','Queen Superior · 3 位成人 · 含早'],
+   ['费用','€1,853.89 已扣款，不可退不可改'],
+   ['备注','2/14 06:30 退房；中间两晚的大箱子要寄存前台'],
+ ]},
+ {h:'🏠 佩奇 · Rá-Cozy',ty:'🏨 住宿',n:1,tag:['2/6–2/8 · 2 晚','blue'],kv:[
+   ['地址','Rákóczi út 28, II/11（二楼）'],
+   ['Booking','6965633077','mono'],
+   ['入住 / 退房','14:00–19:00 / 10:00 前'],
+   ['必办','入住前在线登记证件 + 付旅游税 3,480 Ft'],
+   ['房东','Tencz Adrienn · WhatsApp +36 20 489 5564','mono'],
+   ['公寓','整套厨房、洗衣机烘干机'],
+ ]},
+ {h:'🎭 国家歌剧院',ty:'🎫 门票',n:1,tag:['2/10 18:30','green'],kv:[
+   ['演出','芭蕾《斯巴达克斯》· 2 小时 45 分'],
+   ['Jegy.hu 订单','26702455','mono'],
+   ['座位','正厅第 10 排：左 11、左 12、右 11'],
+   ['提示','衣帽间免费；迟到只能等幕间；确认邮件发到 trip@ 邮箱，有 PDF 票'],
+ ]},
+ {h:'🛂 签证',ty:'🛂 签证',n:1,tag:['已出签','green'],kv:[
+   ['递签','2026-10-21 上海 VFS'],
+   ['预约号','HUN79303821468','mono'],
+   ['保险','保额 ≥ €30,000，保期 2/3–2/16'],
+ ]},
+];
+
+/* ========== 工具 ========== */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const today0 = ()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const parse = s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const diffDays = (a,b)=>Math.round((a-b)/864e5);
+
+const KEY='hu2027-check-v1';
+let state={}, closedCats=[];
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+try{closedCats=JSON.parse(sessionStorage.getItem('hu-closed')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const saveClosed=()=>{try{sessionStorage.setItem('hu-closed',JSON.stringify(closedCats))}catch(e){}};
+const isDone=it=>it.id in state?!!state[it.id]:!!it.done;
+
+let filter='all', hideDone=false, catOnly=null;
+
+/* ========== 旅行状态 ========== */
+/* 六种状态，头部颜色跟着变。想法中、完成要手动设：把 STATUS_MANUAL 改成 'idea' 或 'done'；其余自动算 */
+const STATUS_MANUAL=null, POST_DAYS=30;
+const STATUS={
+  idea:{c:'#6b645d',name:'想法中',bg:'linear-gradient(160deg,#7a726b 0%,#5a534d 100%)'},
+  prep:{c:'#c9772b',name:'行前筹备中',bg:'linear-gradient(160deg,#c9772b 0%,#9a4e1b 100%)'},
+  wait:{c:'#2a7f9a',name:'等待出行',bg:'linear-gradient(160deg,#2a7f9a 0%,#1d5470 100%)'},
+  trip:{c:'#b8402a',name:'行中',bg:'linear-gradient(160deg,#b8402a 0%,#8f2f1f 60%,#3d6b4f 140%)'},
+  after:{c:'#6b5a99',name:'行后',bg:'linear-gradient(160deg,#6b5a99 0%,#463a73 100%)'},
+  done:{c:'#3d8a5c',name:'完成',bg:'linear-gradient(160deg,#3d8a5c 0%,#276140 100%)'}
+};
+function tripStatus(){
+  if(STATUS_MANUAL&&STATUS[STATUS_MANUAL]) return STATUS[STATUS_MANUAL];
+  const t=today0();
+  if(diffDays(TRIP_START,t)>0){
+    const all=CATS_HU.flatMap(c=>c.items);
+    return all.every(isDone)?STATUS.wait:STATUS.prep;
+  }
+  if(diffDays(t,TRIP_END)<=0) return STATUS.trip;
+  /* 行后：行后待办（条目里写了 post:1 的）全做完，或回来满 30 天，算「完成」 */
+  const post=CATS_HU.flatMap(c=>c.items).filter(i=>i.post);
+  if(post.length&&post.every(isDone)) return STATUS.done;
+  return diffDays(t,TRIP_END)>=POST_DAYS?STATUS.done:STATUS.after;
+}
+function renderHeader(){
+  const T=TRIPS[curTrip], st=tripStatusOf(T);
+  $('#h-st').textContent=st.name; $('header').style.background=st.bg;
+  $('#h-ttl').textContent=T.title; $('#h-sub').textContent=T.sub||'';
+  $('header').classList.toggle('nop',!T.cur&&!T.todo);
+  if(!T.cur){
+    $('#count').innerHTML=T.manual?'':'<span>旅途已结束</span>';
+    if(T.todo){ const n=T.todo.reduce((a,c)=>a+c.items.length,0); $('#overall-bar').style.width='100%'; $('#overall-r').textContent=`${n} / ${n} 已完成`; }
+    return;
+  }
+  const t=today0(), left=diffDays(TRIP_START,t);
+  const el=$('#count');
+  if(left>0) el.innerHTML=`<b>${left}</b><span>天后出发</span>`;
+  else if(diffDays(t,TRIP_END)<=0) el.innerHTML=`<span>旅途中</span><b>第${-left+1}天</b>`;
+  else el.innerHTML=`<span>旅途已结束</span>`;
+  const all=CATS_HU.flatMap(c=>c.items), d=all.filter(isDone).length;
+  $('#overall-bar').style.width=(d/all.length*100)+'%';
+  $('#overall-r').textContent=`${d} / ${all.length} 已完成`;
+}
+
+/* ========== 待办 ========== */
+function dueInfo(it){
+  if(!it.due) return null;
+  const n=diffDays(parse(it.due),today0());
+  if(n<0) return {cls:'c-red',txt:`已过 ${-n} 天`,lvl:0};
+  if(n<=7) return {cls:'c-red',txt:n===0?'今天':`${n} 天内`,lvl:1};
+  if(n<=30) return {cls:'c-amber',txt:`${n} 天内`,lvl:2};
+  return {cls:'c-grey',txt:`${Math.round(n/7)} 周后`,lvl:3};
+}
+/* 备注：含换行的按「标签|内容」逐行对齐显示，否则当普通说明 */
+const inl=t=>t.replace(/\{([gyr]):([^}]*)\}/g,'<em class="q q-$1">$2</em>');
+function noteHTML(n){
+  if(!n) return '';
+  n=inl(n);
+  if(!n.includes('\n')&&!/^[^|]{1,6}\|/.test(n)) return `<div class="row-n">${n}</div>`;
+  return `<div class="kv-n">${n.split('\n').map(l=>{
+    const i=l.indexOf('|');
+    const [txt,cp]=l.slice(i+1).split('||');
+    const btn=cp?` <button class="cp" data-copy="${cp}" data-tip="已复制：${cp}">复制</button>`:'';
+    const w=l.slice(0,i)==='待确认'?' class="warn"':'';
+    return `<b${w}>${l.slice(0,i)}</b><span${w}>${txt}${btn}</span>`;
+  }).join('')}</div>`;
+}
+const pickIdx=it=>it.pick&&('pick_'+it.id in state)?state['pick_'+it.id]:-1;
+function titleOf(it){const k=pickIdx(it);return it.pick&&k>=0?it.t+' '+it.pick.opts[k].v:it.t;}
+function noteOf(it){
+  const k=pickIdx(it); if(!it.pick||k<0||!it.n) return it.n;
+  return it.n.split('\n').filter(l=>!l.startsWith('待确认|')).map(l=>l.startsWith('金额|')?'金额|'+it.pick.opts[k].v:l).join('\n');
+}
+const warnOf=it=>{const l=(noteOf(it)||'').split('\n').find(x=>x.startsWith('待确认|'));return l?l.slice(4):''};
+const isUrgent=i=>!isDone(i)&&((dueInfo(i)&&dueInfo(i).lvl<=1)||!!warnOf(i));
+function stHTML(it){
+  const d=isDone(it);
+  return `<button class="st ${d?'is-done':''}" data-tog="${it.id}">${d?'已完成':'待办'}</button>`;
+}
+function actsHTML(it){
+  if(isDone(it)||!it.acts) return '';
+  const b=it.acts.map(a=>a.u
+    ?`<a class="act go" href="${a.u}" target="_blank" rel="noopener">${a.t}</a>`
+    :`<button class="act go" data-copy="${a.copy}" data-tip="${a.tip}">${a.t}</button>`).join('');
+  if(it.pick){
+    const k=pickIdx(it);
+    if(k<0) return `<div class="acts">${b}${it.pick.opts.map((o,i)=>`<button class="act go" data-pick="${it.id}|${i}">${o.t}</button>`).join('')}</div>`;
+    return `<div class="acts">${b}<button class="act go" data-done="${it.id}">办完了</button><button class="act" data-pick="${it.id}|-1">重新选择</button></div>`;
+  }
+  return `<div class="acts">${b}<button class="act go" data-done="${it.id}">办完了</button></div>`;
+}
+function toast(t){
+  const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2600);
+}
+function dueChip(it){
+  const di=dueInfo(it); if(!di) return '';
+  const d=parse(it.due);
+  return `<span class="chip ${di.cls}">${d.getMonth()+1}/${d.getDate()} 前 · ${di.txt}</span>`;
+}
+function rowHTML(it,cat){
+  const due=isDone(it)?'':dueChip(it);
+  return `<div class="row ${isDone(it)?'done':''}" data-id="${it.id}">
+    <div class="row-b">
+      <div class="row-t"><span class="tt">${titleOf(it)}</span>${stHTML(it)}</div>
+      ${due?`<div class="row-d">${due}</div>`:''}
+      ${noteHTML(noteOf(it))}
+      ${actsHTML(it)}
+    </div></div>`;
+}
+function renderTodo(){
+  const wrap=$('#cats');
+  const closed=closedCats;
+  wrap.className=hideDone?'hide-done':'';
+  let html='';
+  CATS.forEach(c=>{
+    let items=c.items;
+    if(filter==='urgent'&&catOnly&&c.id!==catOnly) return;
+    if(filter==='todo') items=items.filter(i=>!isDone(i));
+    if(filter==='done') items=items.filter(isDone);
+    if(filter==='urgent') items=items.filter(isUrgent);
+    if(!items.length) return;
+    const dn=c.items.filter(isDone).length;
+    html+=`<div class="card cat ${closed.includes(c.id)?'closed':''}" data-cat="${c.id}">
+      <div class="cat-h"><div class="cat-ic">${c.ic}</div>
+        <div class="cat-t"><b>${c.t}</b><small>${c.s}</small></div>
+        <div class="cat-n">${dn}/${c.items.length}</div><div class="cat-arrow">▼</div></div>
+      <div class="cat-prog"><i style="width:${dn/c.items.length*100}%"></i></div>
+      <div class="rows">${(()=>{let last=null;return items.map(i=>{let h='';if(i.g&&i.g!==last){h=`<div class="grp">${i.g}</div>`;last=i.g}return h+rowHTML(i,c)}).join('')})()}</div>
+      ${c.foot&&filter==='all'?`<div class="foot">${c.foot}</div>`:''}
+    </div>`;
+  });
+  wrap.innerHTML=html||`<div class="card empty">${filter==='done'?'还没有已完成的事项':'🎉 这个筛选下没有事项了'}</div>`;
+
+  // 近期要办
+  const urgent=CATS.flatMap(c=>c.items.map(i=>({i,c})))
+    .filter(({i})=>isUrgent(i))
+    .sort((a,b)=>parse(a.i.due)-parse(b.i.due));
+  const sw=$('#soon-wrap');
+  if((filter==='all'||filter==='todo')&&urgent.length){
+    sw.innerHTML=`<h2>🔥 马上要办 · ${urgent.length} 件</h2><div class="card soon">${
+      urgent.map(({i,c})=>`<div class="row" data-id="${i.id}"><div class="row-b">
+        <div class="row-t"><span class="tt">${titleOf(i)}</span>${stHTML(i)}</div>
+        <div class="row-m"><span class="chip c-grey">${c.ic} ${c.t}</span>${dueChip(i)}</div>
+        ${warnOf(i)?`<div class="row-w"><b>待确认</b> ${warnOf(i)}</div>`:''}
+      </div></div>`).join('')}</div><h2>按类型</h2>`;
+    sw.querySelector('.row').style.borderTop='0';
+  } else sw.innerHTML='';
+  renderHeader();
+  renderHome(); renderTrips();
+}
+
+/* ========== 行程 ========== */
+const WK=['周日','周一','周二','周三','周四','周五','周六'];
+function renderPlan(){
+  const t=today0();
+  let openIdx=DAYS.findIndex(d=>diffDays(parse(d.d),t)>=0); if(openIdx<0)openIdx=0;
+  $('#days').innerHTML=DAYS.map((d,i)=>{
+    const dt=parse(d.d), isT=diffDays(dt,t)===0;
+    return `<div class="card day ${isT?'today':''}" data-i="${i}">
+      <div class="day-h">
+        <div class="day-d"><b>${dt.getMonth()+1}/${dt.getDate()}</b><small>${d.dow}</small></div>
+        <div class="day-t"><b>${d.title}</b><small>${d.tag}${d.stay?' · 住 '+d.stay.split('（')[0]:''}</small></div>
+        <div class="cat-arrow">▼</div>
+      </div>
+      <div class="day-body">
+        ${d.tips?`<div class="tips" style="margin:10px 0 4px"><b>注意　</b>${d.tips}</div>`:''}
+        ${d.rows.map(r=>`<div class="tl ${r[3]?'key':''}">
+          <div class="tl-time">${r[0]}</div>
+          <div class="tl-text">${r[1]}${r[2]?`<em>${r[2]}</em>`:''}</div></div>`).join('')}
+        <div class="stay">🛏️ <span>${d.stay}</span></div>
+      </div></div>`;
+  }).join('');
+  const first=$(`.day[data-i="${openIdx}"]`); if(first) first.classList.add('open');
+}
+
+/* ========== 订单 ========== */
+function renderBook(){
+  $('#p-book').innerHTML=
+   `<div class="warnbox"><b>提醒　</b>两段希尔顿、机票都是不可退不可改，别误点取消。长按订单号可复制。</div>`+
+   `<div class="card">${BOOKS.map(b=>`<div class="bk">
+     <div class="bk-h"><b>${b.h}</b><span class="chip c-${b.tag[1]}">${b.tag[0]}</span></div>
+     <dl class="kv" style="margin:0">${b.kv.map(r=>`<dt>${r[0]}</dt><dd class="${r[2]||''}">${r[1]}</dd>`).join('')}</dl>
+   </div>`).join('')}</div>`;
+}
+
+/* ========== 事件 ========== */
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]');
+  if(pk){const [id,i]=pk.dataset.pick.split('|'); if(+i<0) delete state['pick_'+id]; else state['pick_'+id]=+i; save(); renderTodo(); return;}
+  const dn=e.target.closest('[data-done]');
+  if(dn){state[dn.dataset.done]=true; save(); renderTodo(); return;}
+  const cp=e.target.closest('[data-copy]');
+  if(cp){
+    const done=()=>toast(cp.dataset.tip);
+    try{navigator.clipboard.writeText(cp.dataset.copy).then(done,done)}catch(_){done()}
+    return;
+  }
+  if(e.target.closest('a.act')) return;
+  const tg=e.target.closest('[data-tog]');
+  if(tg){
+    const it=CATS.flatMap(c=>c.items).find(i=>i.id===tg.dataset.tog);
+    state[it.id]=!isDone(it); save(); renderTodo(); return;
+  }
+  const ch=e.target.closest('.cat-h');
+  if(ch){
+    const c=ch.parentElement, id=c.dataset.cat;
+    c.classList.toggle('closed');
+    closedCats=c.classList.contains('closed')?[...new Set([...closedCats,id])]:closedCats.filter(x=>x!==id);
+    saveClosed(); return;
+  }
+  const dh=e.target.closest('.day-h');
+  if(dh){dh.parentElement.classList.toggle('open');return}
+  const nb=e.target.closest('nav button');
+  if(nb){
+    $$('nav button').forEach(b=>b.classList.toggle('on',b===nb));
+    $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+nb.dataset.p));
+    scrollTo({top:0});return;
+  }
+  const en=e.target.closest('[data-enter]');
+  if(en){
+    curTrip=+en.dataset.enter;
+    const TT=TRIPS[curTrip];
+    document.body.classList.toggle('t-other',!TT.cur&&!TT.todo);
+    CATS=TT.todo||CATS_HU; filter='all'; catOnly=null;
+    document.querySelectorAll('#filters .pill').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
+    renderTodo();
+    document.body.classList.toggle('list',false);
+    $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==='home'));
+    $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-home'));
+    scrollTo({top:0}); return;
+  }
+  if(e.target.closest('[data-back]')){ document.body.classList.toggle('list',true); scrollTo({top:0}); return; }
+  const gt=e.target.closest('[data-goto]');
+  if(gt){
+    const pg=gt.dataset.goto;
+    $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===pg));
+    $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+pg));
+    scrollTo({top:0}); return;
+  }
+  const ug=e.target.closest('[data-urgent]');
+  if(ug){
+    catOnly=ug.dataset.urgent||null; filter='urgent';
+    $$('.pill[data-f]').forEach(p=>p.classList.toggle('on',p.dataset.f==='urgent'));
+    $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==='todo'));
+    $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-todo'));
+    renderTodo(); scrollTo({top:0}); return;
+  }
+  const pill=e.target.closest('.pill[data-f]');
+  if(pill){
+    catOnly=null;
+    filter=pill.dataset.f;
+    $$('.pill[data-f]').forEach(p=>p.classList.toggle('on',p===pill));
+    renderTodo();return;
+  }
+  if(e.target.id==='toggle-done'){
+    hideDone=!hideDone; e.target.classList.toggle('on',hideDone);
+    e.target.textContent=hideDone?'显示已完成':'隐藏已完成'; renderTodo();return;
+  }
+  if(e.target.id==='reset'){
+    if(confirm('清除所有勾选记录，恢复默认状态？')){state={};save();renderTodo();}
+  }
+});
+
+/* ========== 总览 ========== */
+const HOME=[
+  {rows:[{t:'',get n(){return '状态|'+tripStatus().name+'\n时间|2027 年春节期间\n地点|匈牙利\n人物|傅林浩、武文亮、傅子豪'}}]},
+  {h:'行程',sm:1,rows:[{t:'出发到达 2/4 – 2/15',tags:[['机票已订','c-green']],n:''}]},
+  {h:'每日',tag:['住宿已订','c-green'],days:[['2/4 周四','布达佩斯'],['2/5 周五','布达佩斯'],['2/6 周六','佩奇'],['2/7 周日','莫哈奇，住佩奇'],['2/8 周一','布达佩斯'],['2/9 周二','布达佩斯'],['2/10 周三','布达佩斯'],['2/11 周四','布达佩斯'],['2/12 周五','布达佩斯'],['2/13 周六','布达佩斯'],['2/14 周日','布达佩斯，当天飞回']]},
+  {h:'签证',tag:['已办理','c-green'],days:[['傅林浩',''],['武文亮',''],['傅子豪','']]},
+  {todo:1},
+  {h:'关联订单',wip:1}
+];
+function todoHome(cats){
+  /* cats 为空：用待办清单实时算（匈牙利）；有值：用写死的分类和项数，全部算已完成（已去过的两趟） */
+  let rows;
+  if(cats) rows=cats.map(c=>({name:`${c.ic} ${c.t}`,n:c.items.length,d:c.items.length,u:0}));
+  else rows=CATS_HU.map(c=>({name:`${c.ic} ${c.t}`,n:c.items.length,d:c.items.filter(isDone).length,u:c.items.filter(isUrgent).length,id:c.id}));
+  const tn=rows.reduce((a,r)=>a+r.n,0), td=rows.reduce((a,r)=>a+r.d,0), tu=rows.reduce((a,r)=>a+r.u,0);
+  const line=(name,n,d,u,cid)=>`<div class="pg"><div class="pg-h"><span class="pg-n"><b>${name}</b>${u?`<span class="chip c-red urg" data-urgent="${cid||''}">紧急 ${u} 项</span>`:''}</span><span class="cnt ${d<n?'cnt-y':'cnt-g'}">${d} / ${n}</span></div><div class="pg-bar"><i class="${d<n?'':'full'}" style="width:${n?d/n*100:0}%"></i></div></div>`;
+  return `<h2 class="hr"><span>行前待办</span><span class="hint">已完成 / 共</span></h2><div class="card sm"><div class="row"><div class="row-b">${line('总共',tn,td,tu)}
+    <div style="margin-top:12px;padding-top:6px;border-top:1px solid var(--line,#eee)">${rows.map(r=>line(r.name,r.n,r.d,r.u,r.id)).join('')}</div></div></div></div>`;
+}
+function ordersHome(){
+  const by={}; BOOKS.forEach(b=>{if(b.ty) by[b.ty]=(by[b.ty]||0)+b.n});
+  const total=Object.values(by).reduce((a,b)=>a+b,0);
+  const rows=Object.entries(by).map(([k,n])=>`<div class="pg"><div class="pg-h"><b>${k}</b><span class="cnt">${n} 个</span></div></div>`).join('');
+  return `<h2>关联订单</h2><div class="card sm go" data-goto="book"><div class="row"><div class="row-b"><div class="pg" style="margin-top:0"><div class="pg-h"><b>总共</b><span class="cnt">${total} 个</span></div></div>
+    <div style="margin-top:12px;padding-top:2px;border-top:1px solid var(--line,#eee)">${rows}</div></div></div></div>`;
+}
+/* 行程列表里的几趟旅行。当前这趟（匈牙利）有完整数据和待办，其余只有列表上的摘要 */
+let curTrip=0;
+/* 给没有完整待办数据的几趟旅行拼总览页：状态、时间、地点、人物，再加行程（出发到达）和每日 */
+function mkHome(T,o){
+  const blocks=[{rows:[{t:'',get n(){return '状态|'+tripStatusOf(T).name+'\n时间|'+o.time+'\n地点|'+o.place+(o.who?'\n人物|'+o.who:'')}}]}];
+  if(o.go) blocks.push({h:'行程',sm:1,rows:[{t:'出发到达 '+o.go,tags:o.go==='未定'?[]:[[o.past?'已出行':'机票已订','c-green']],n:''}]});
+  if(o.days) blocks.push({h:'每日',tag:[o.past?'已入住':'住宿已订','c-green'],days:o.days});
+  if(o.todo) blocks.push({todo:1,cats:o.todo});
+  return blocks;
+}
+const TRIPS = [
+  {cur:1, title:'匈牙利 · 春节 11 天', dates:'2027.02.04 – 02.14', who:'傅林浩、武文亮、傅子豪', sub:'2027.02.04 – 02.14　布达佩斯 · 佩奇 · 莫哈奇', home:HOME},
+  {title:'日本关西 · 樱花 · 温泉', dates:'2027 年 3 月底（还没定日期）', who:'', manual:'idea', sub:'2027 年 3 月底　日本关西'},
+  {title:'日本关西 · 红叶 5 天', dates:'2026.11.22 – 11.26', who:'傅林浩、武文亮', start:new Date(2026,10,22), end:new Date(2026,10,26), sub:'2026.11.22 – 11.26　京都 · 天桥立 · 岚山 · 洛北'},
+  {title:'意大利 · 夏 14 天', dates:'2026.06.28 – 07.11', who:'傅林浩、武文亮、傅子豪', start:new Date(2026,5,28), end:new Date(2026,6,11), sub:'2026.06.28 – 07.11　罗马 · 佛罗伦萨 · 米兰 · 威尼斯 · 索伦托'}
+];
+/* 列表上的显示顺序（TRIPS 的下标）：从最晚的往前排，想法中的日本关西·春在最上面 */
+const TRIP_ORDER=[1,0,2,3];
+const TODO_IT=[{"id": "itc0", "ic": "✈️", "t": "机票与往返", "s": "四川航空 + 瑞安", "items": [{"id": "it1", "t": "往返机票已订好", "done": 1, "n": "航班|四川航空 3U6998 / 3U3895 / 3U3896 / 3U6991\n携程订单|1128147172647031\n航司订单|MCJC8P"}, {"id": "it2", "t": "威尼斯 → 那不勒斯机票已订好", "done": 1, "n": "航班|瑞安 FR824 · 7/8 07:50 威尼斯 → 09:10 那不勒斯\n订座号|U48U5D"}, {"id": "it3", "t": "四川航空国际段在线值机", "done": 1, "n": "时间|出发前 24 小时"}, {"id": "it4", "t": "瑞安 FR824 在线值机、选座", "done": 1, "n": "航班|FR824 · 7/8 07:50 威尼斯起飞\n时间|7/7 起飞前 24 小时开放，最晚起飞前 2 小时\n登机牌|3 张存到 Ryanair App 或截图"}]}, {"id": "itc1", "ic": "🏨", "t": "住宿", "s": "六段都已订", "items": [{"id": "it5", "t": "罗马 · 6/28–7/1", "done": 1, "n": "酒店|Hotel Isa（伊萨酒店）\n晚数|3 晚\n携程订单|1128147162115105"}, {"id": "it6", "t": "佛罗伦萨 · 7/1–7/5", "done": 1, "n": "酒店|Leone Blu Suites | UNA Esperienze\n晚数|4 晚\n携程订单|1128147162364"}, {"id": "it7", "t": "米兰 · 7/5–7/6", "done": 1, "n": "酒店|Oriana Homèl Milano\n晚数|1 晚\n携程订单|1128147163421863"}, {"id": "it8", "t": "威尼斯 · 7/6–7/8", "done": 1, "n": "酒店|Ca' Della Scimmia - Rialto Bridge\n晚数|2 晚\n携程订单|11281471644\n备注|7/8 凌晨 04:40 上水上出租，要和酒店说超早退房"}, {"id": "it9", "t": "索伦托 · 7/8–7/10", "done": 1, "n": "酒店|Hotel Miramare（米拉玛尔酒店）\n晚数|2 晚\n携程订单|1128147210672293"}, {"id": "it10", "t": "罗马 · 7/10–7/11", "done": 1, "n": "酒店|Hotel Isa（和第一段同一家）\n晚数|1 晚\n携程订单|1128148053175684\n确认号|1128148053228797"}]}, {"id": "itc2", "ic": "🎫", "t": "门票与预约", "s": "", "items": [{"id": "it11", "t": "斗兽场 + 古罗马广场 + 帕拉蒂诺山票已买", "done": 1, "n": "时间|6/29 周一\n人数|3 人实名票"}, {"id": "it12", "t": "博尔盖塞美术馆票已买", "done": 1, "n": "时间|6/30 周二 16:00–18:00\n订单|TicketOne 1295379448\n人数|4 张：2 全价 + 2 免费"}, {"id": "it13", "t": "梵蒂冈博物馆 + 西斯廷教堂票已买", "done": 1, "n": "时间|6/30 周二 7:45\n订单|Tiqets 2096458403 · 3 人\n备注|裴导自行入场，无需代购票"}, {"id": "it14", "t": "佛罗伦萨 Firenze Card 已办", "done": 1, "n": "买法|App 已关联，傅林浩、武文亮各一张\n子豪|13 岁，按成人卡关联"}, {"id": "it15", "t": "学院美术馆 7/2 预约", "done": 1, "n": "时间|7/2 周四 8:15–8:30\n预约码|22517944（Firenze Card，含子豪）"}, {"id": "it16", "t": "圣母百花大教堂登顶 7/3 预约", "done": 1, "n": "时间|7/3 周五 8:15\n订单|Brunelleschi Pass 87-1AYIZNE\n确认号|SPY67H3JA6YM"}, {"id": "it17", "t": "乌菲兹美术馆 7/4 预约", "done": 1, "n": "时间|7/4 周六 8:15（当天和碧提宫连看）\n订座号|4GHSHMXF"}]}, {"id": "itc3", "ic": "🚆", "t": "交通与时刻", "s": "火车、船、水上出租", "items": [{"id": "it18", "t": "7/1 罗马 → 佛罗伦萨火车票已买", "done": 1, "n": "车次|Italo 9924\n时间|10:40–12:17\n路线|Roma Termini → Firenze S. M. Novella"}, {"id": "it19", "t": "7/5 佛罗伦萨 → 米兰火车票已买", "done": 1, "n": "车次|Italo 9920\n时间|11:25–13:20\n路线|Firenze S. M. Novella → Milano Centrale"}, {"id": "it20", "t": "7/6 米兰 → 威尼斯火车票已买", "done": 1, "n": "车次|Italo 8983\n时间|12:35–15:03\n路线|Milano Centrale → Venezia S. Lucia"}, {"id": "it21", "t": "7/8、7/10 那不勒斯 ⇄ 索伦托往返票已买", "done": 1, "n": "车次|Campania Express\n时间|7/8 11:26–12:35；7/10 10:20–11:34\n票号|EAV 487388（同一张往返票）\n座位|Carrozza 1 · 27-28-29"}, {"id": "it22", "t": "7/10 那不勒斯 → 罗马火车票已买", "done": 1, "n": "车次|Italo 9940\n时间|13:20–14:30\n路线|Napoli Centrale → Roma Termini\n订座号|ZMBK4R"}, {"id": "it23", "t": "7/8 威尼斯水上出租已订", "done": 1, "n": "时间|7/8 04:40 上船，去机场赶 FR824\n价格|€175，单程已付\n订单|Motoscafi 06VLO\n备注|前一晚确认上船的码头，备 €20 现金兜底"}]}, {"id": "itc4", "ic": "🧭", "t": "导游与付款", "s": "裴导、王导", "items": [{"id": "it24", "t": "裴导订金已付", "done": 1, "n": "订金|2000 元\n尾款|6/30 结束后，裴导退还订金，现场付 843 欧元现金"}, {"id": "it25", "t": "王导订金已付", "done": 1, "n": "订金|1000 元\n尾款|7/5 结束后现场付 1100 欧元现金，退还 1000 元订金"}]}, {"id": "itc5", "ic": "🧳", "t": "行前准备", "s": "保险、手机卡、现金", "items": [{"id": "it26", "t": "旅行保险已买", "done": 1, "n": "材料|保单 PDF、紧急电话、理赔方式"}, {"id": "it27", "t": "准备手机卡 / eSIM", "done": 1, "n": "用途|地图、打车、查票，落地前要能用"}, {"id": "it28", "t": "换欧元现金", "done": 1, "n": "金额|至少 1,943 欧元（导游尾款 843 + 1100），另备小额现金"}]}], TODO_JP=[{"id": "jpc0", "ic": "✈️", "t": "机票与往返", "s": "春秋航空 9C6575 / 9C6582", "items": [{"id": "jp1", "t": "往返机票已订好", "done": 1, "n": "去程|9C6575 · 11/22 周日 08:05 浦东 T2 → 11:20 关西 T2\n回程|9C6582 · 11/26 周四 19:30 关西 T2 → 21:20 浦东 T2\n订座号|BLXHBMJ\n行李|每人托运 20 kg，手提 7 kg"}]}, {"id": "jpc1", "ic": "🏨", "t": "住宿", "s": "两段都已订", "items": [{"id": "jp2", "t": "京都站前 · 11/22–11/24", "done": 1, "n": "酒店|三井花园酒店京都站前\n晚数|2 晚\n房型|标准房 · 2 张床 · 无早餐\n携程订单|1128150939826198"}, {"id": "jp3", "t": "洛北 · 11/24–11/26", "done": 1, "n": "酒店|京都宝池王子傲途格精选\n晚数|2 晚\n携程订单|1128150876320430\n备注|11/24 约 20:30 才到，已写信告知"}]}, {"id": "jpc2", "ic": "🎫", "t": "门票与预约", "s": "", "items": [{"id": "jp4", "t": "橿原花火 11/22 票已买", "done": 1, "n": "买法|PIA 票，全家便利店取票\n票号|13 位引换票号，截图存手机"}, {"id": "jp5", "t": "关西周游券 ×2 + 天桥立套票兑换券已买", "done": 1, "n": "订单|周游券兑换券 ×2（PDF）\n携程订单|1128150482442536（天桥立套票）"}, {"id": "jp6", "t": "保津川下行 11/24 票已买", "done": 1, "n": "订单|ARS_HOZUGAWA-20260914-2PAA"}, {"id": "jp7", "t": "祐斎亭入馆预约", "done": 1, "n": "预约码|JUCIQU"}, {"id": "jp8", "t": "白龙园入园预约", "done": 1, "n": "预约号|10QZU5EYQ"}, {"id": "jp9", "t": "ecbo 预约存行李（Pramisha）", "done": 1, "n": "说明|没订到就备好 100 円硬币用投币柜"}]}, {"id": "jpc3", "ic": "🚆", "t": "交通与时刻", "s": "", "items": [{"id": "jp10", "t": "11/23 天桥立往返特急已预约", "done": 1, "n": "买法|e5489\n预约号|去程 44549；回程 47085"}, {"id": "jp11", "t": "11/22 橿原花火近铁特急已订", "done": 1, "n": "买法|近铁チケットレス\n预约号|A33850\n座位|5 号车 6E・6F"}, {"id": "jp12", "t": "嵯峨野小火车 E 票已买", "done": 1, "n": "订单|ARS_SAGANO_KANKO-20261026-UPFY"}, {"id": "jp13", "t": "11/22 关西空港站换周游券并订座", "done": 1, "n": "步骤|开始日期选 11/22 → 订 D2 两班、D5 遥号 → 退保底票"}]}, {"id": "jpc4", "ic": "🧳", "t": "行前准备", "s": "保险、流量、日元", "items": [{"id": "jp14", "t": "旅行保险已买", "done": 1, "n": "人数|两人\n材料|保单存手机离线"}, {"id": "jp15", "t": "流量 / SIM 已办", "done": 1, "n": "说明|出发前先试一次能不能激活、能不能上网"}, {"id": "jp16", "t": "换日元现金", "done": 1, "n": "金额|合计约 4.5–5 万日元\n另备|100 円硬币约 30 枚"}]}];
+TRIPS[2].todo=TODO_JP; TRIPS[3].todo=TODO_IT;
+TRIPS[2].todo=TODO_JP; TRIPS[3].todo=TODO_IT;
+TRIPS[1].home=mkHome(TRIPS[1],{time:'2027 年 3 月底',place:'日本关西',go:'未定'});
+TRIPS[2].home=mkHome(TRIPS[2],{time:'2026 年秋天（11 月下旬）',place:'日本',who:'傅林浩、武文亮',past:1,go:'11/22 – 11/26',todo:TODO_JP,days:[
+  ['11/22 周日','京都（橿原花火）'],['11/23 周一','京都（天桥立）'],['11/24 周二','京都（岚山）'],['11/25 周三','京都（洛北）'],['11/26 周四','京都，当天飞回',0]]});
+TRIPS[3].home=mkHome(TRIPS[3],{time:'2026 年夏天',place:'意大利',who:'傅林浩、武文亮、傅子豪',past:1,go:'6/27 – 7/12',todo:TODO_IT,days:[
+  ['6/28 周日','罗马'],['6/29 周一','罗马'],['6/30 周二','罗马'],['7/1 周三','佛罗伦萨'],['7/2 周四','佛罗伦萨'],['7/3 周五','佛罗伦萨'],['7/4 周六','佛罗伦萨'],
+  ['7/5 周日','米兰'],['7/6 周一','威尼斯'],['7/7 周二','威尼斯'],['7/8 周三','索伦托'],['7/9 周四','索伦托'],['7/10 周五','罗马'],['7/11 周六','罗马，当天飞回']]});
+function tripStatusOf(t){
+  if(t.cur) return tripStatus();
+  if(t.manual) return STATUS[t.manual];
+  const n=today0();
+  if(diffDays(t.start,n)>0) return STATUS.prep;
+  if(diffDays(n,t.end)<=0) return STATUS.trip;
+  return diffDays(n,t.end)>=POST_DAYS?STATUS.done:STATUS.after;
+}
+/* 关联订单个数：匈牙利取订单页的数据；去过的两趟数「机票、住宿、门票、交通」里下了单的条目（值机、换券这类步骤和可选的 ecbo 不算）；还没订的是 0 */
+function orderCount(T){
+  if(T.cur) return BOOKS.reduce((a,b)=>a+(b.ty?b.n:0),0);
+  if(!T.todo) return 0;
+  return T.todo.filter(c=>['✈️','🏨','🎫','🚆'].includes(c.ic)).reduce((a,c)=>a+c.items.filter(i=>!/值机|换周游券|ecbo/.test(i.t)).length,0);
+}
+function renderTrips(){
+  const all=CATS_HU.flatMap(c=>c.items), d=all.filter(isDone).length;
+  const left=diffDays(TRIP_START,today0());
+  const cd=left>0?`<b>${left}</b><span>天后出发</span>`:(diffDays(today0(),TRIP_END)<=0?`<span>旅途中</span>`:`<span>已结束</span>`);
+  $('#trips').innerHTML='<h1>行程列表</h1>'+TRIP_ORDER.map(k=>TRIPS[k]).map(t=>{
+    const st=tripStatusOf(t);
+    return `<a class="trip" data-enter="${TRIPS.indexOf(t)}" style="--tc:${st.c}">
+    <div class="trip-h"><div><div class="trip-t">${t.title}</div><div class="trip-d">${t.dates}${t.who?'　'+t.who:''}</div></div>${t.cur?`<div class="trip-c">${cd}</div>`:''}</div>
+    <div class="trip-m"><span class="trip-st">${st.name}</span><span>关联订单 ${orderCount(t)} 个</span></div>
+    ${t.cur?`<div class="trip-p"><span>待办进度</span><span>${d} / ${all.length} 已完成</span></div><div class="trip-bar"><i style="width:${d/all.length*100}%"></i></div>`:''}
+  </a>`;}).join('');
+}
+function renderHome(){
+  $('#p-home').innerHTML=TRIPS[curTrip].home.map(b=>b.wip?ordersHome():b.todo?todoHome(b.cats):b.days?`<h2>${b.h}</h2><div class="card sm"><div class="row"><div class="row-b"><div class="kv-n kv3">${b.days.map(d=>`<b>${d[0]}</b><span>${d[1]}</span>${d[2]===0?'<span></span>':`<span class="chip ${b.tag[1]}">${b.tag[0]}</span>`}`).join('')}</div></div></div></div>`:`${b.h?`<h2 class="hr"><span>${b.h}</span>${(b.htags||[]).map(g=>`<span class="chip ${g[1]}">${g[0]}</span>`).join('')}</h2>`:''}<div class="card${b.sm?' sm':''}">${b.rows.map(h=>`<div class="row"><div class="row-b">
+    ${h.t?`<div class="row-t hr"><span class="tt">${h.t}</span>${(h.tags||[]).map(g=>`<span class="chip ${g[1]}">${g[0]}</span>`).join('')}</div>`:''}${noteHTML(h.n)}</div></div>`).join('')}</div>`).join('');
+}
+renderHome();
+renderTodo(); /* 行程、订单两页先显示「页面制作中」，做好后再恢复 renderPlan(); renderBook(); */
+</script>
+</body>
+</html>
